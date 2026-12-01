@@ -212,6 +212,7 @@ class Player:
         self.dreamTrail_timer = GenericData(ptr_start_addr + 0x113, u8)
         self.exhaustTrailColor = GenericData(ptr_start_addr + 0x114, u32) # Uses RGBA class
         self.berserkerCooldown = GenericData(ptr_start_addr + 0x118, u8)  # Uses RGBA class
+        self.gearActionByte = GenericData(ptr_start_addr + 0x119, u8)  # Uses RGBA class
 
         # State unions (same addresses, different names)
         self.coverF_archetype = GenericData(ptr_start_addr + 0x11A, u8)
@@ -258,6 +259,9 @@ class Player:
         self.hyperSonic_totalLinkTimer = GenericData(ptr_start_addr + 0x87C, u32)
         self.SuperMetalFrameCounter = GenericData(ptr_start_addr + 0x87C, u32)
 
+        # ptr
+        self.boostEnd = GenericData(ptr_start_addr + 0x898, u32)
+
         self.boostDuration = GenericData(ptr_start_addr + 0x8AC, s32)
         self.lightBoard_flag = GenericData(ptr_start_addr + 0x8C0, u32)
 
@@ -299,6 +303,15 @@ class Player:
 
         self.speedAsInt = GenericData(ptr_start_addr + 0xABC, u32)
 
+        self.stageRotation = GenericData(ptr_start_addr + 0xAD0, f32)
+
+        # Flags for what a player can/cannot do.
+        self.abilityFlags = GenericData(ptr_start_addr + 0xB08, u32)
+
+        self.unkB24 = GenericData(ptr_start_addr + 0xB24, f32)
+        self.unkB28 = GenericData(ptr_start_addr + 0xB28, f32)
+        self.unkB2C = GenericData(ptr_start_addr + 0xB2C, f32)
+
         self.driftDirection = GenericData(ptr_start_addr + 0xB4C, f32)
         self.driftDashFrames = GenericData(ptr_start_addr + 0xB54, s32)
         self.boostingAnimationID = GenericData(ptr_start_addr + 0xB7C, u32)
@@ -325,9 +338,9 @@ class Player:
 
         # Ptrs to attacking/who's attacked.
         # Needs their own structs.
-        # self.attackedPlayer = GenericData(ptr_start_addr + 0xF38, u32)
-        # self.attackingPlayer = GenericData(ptr_start_addr + 0xF3C, u32)
-        # self.attackProperties = GenericData(ptr_start_addr + 0xF40, u32)
+        self.attackedPlayer = GenericData(ptr_start_addr + 0xF38, u32)
+        self.attackingPlayer = GenericData(ptr_start_addr + 0xF3C, u32)
+        self.attackProperties = GenericData(ptr_start_addr + 0xF40, u32)
 
         # This is an array of bytes:
         # 1st byte = ms, 2nd byte = sec, 3rd byte = min

@@ -79,6 +79,9 @@ class GenericData(OffsetAttr):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") >= other
 
+    def __hex__(self):
+        return hex(getattr(self, "READ_FROM_DME"))
+
     def __int__(self):
         return int(getattr(self, "READ_FROM_DME"))
 
