@@ -15,7 +15,7 @@ class GenericData(OffsetAttr):
                 if type_to_read == u8 or type_to_read == s8 or type_to_read == Bool:
                     value_read = DME.read_byte(offset_to_read)
                 if type_to_read == u16 or type_to_read == s16:
-                    value_read = DME.read_byte(offset_to_read)
+                    value_read = int.from_bytes(DME.read_bytes(offset_to_read, 2), "big")
                 if type_to_read == u32 or type_to_read == s32 or type_to_read == vu32:
                     value_read = DME.read_word(offset_to_read)
                 if type_to_read == f32:
