@@ -31,15 +31,51 @@ class TrickRanks(IntEnum):
     XRank = 6,
     TenPlus = 7
 
+class AbilityFlags(IntFlag):
+    none					= 0, # What the startline is set to.
+    LeftTurn				= 1<<0,
+    RightTurn				= 1<<1,
+    Unk3					= 1<<2,
+    Unk4					= 1<<3,
+    Unk5					= 1<<4,
+    Unk6					= 1<<5,
+    Unk7					= 1<<6,
+    Unk8					= 1<<7,
+    Brake					= 1<<8,
+    Jump					= 1<<9,
+    BoostProperties			= 1<<10, # If this is disabled, boost has no duration, no boost chaining, no attack, and sets to boost speed and decelerates to top speed.
+    Unk12					= 1<<11,
+    JumpCharge				= 1<<12,
+    BoostCost				= 1<<13, # Allows boosts to have costs and sounds.
+    Drift					= 1<<14,
+    Tornado					= 1<<15,
+    Unk17					= 1<<16,
+    Unk18					= 1<<17,
+    Unk19					= 1<<18,
+    JumpCharge2				= 1<<19, # Same as 1<<12?
+    Unk21					= 1<<20,
+    JumpCharge3				= 1<<21, # Same as 1<<12?
+    Unk23					= 1<<22,
+    Unk24					= 1<<23,
+    Unk25					= 1<<24,
+    Unk26					= 1<<25,
+    Unk27					= 1<<26,
+    Unk28					= 1<<27,
+    Unk29					= 1<<28,
+    Unk30					= 1<<29,
+    Unk31					= 1<<30
+
 class MovementFlags(IntFlag):
     none = 0,
-    drifting = 1 << 14,
+    braking = 1 << 8,
     boosting = 1 << 10,
     jumpCharge = 1 << 12,
+    noBoostChain = 1 << 13,
+    drifting = 1 << 14,
+    tornadoTap = 1 << 15, # When tornado is pressed, writes then discards immediately
     railLink = 1 << 16,
-    braking = 1 << 8,
     TurbulenceLRExit = 1 << 18,
-    noBoostChain = 1 << 13
+    tornadoHold = 1 << 21 # When tornado is pressed, writes then discards when both triggers are released
 
 class PlayerState(IntEnum):
     QTE = 0x0,
@@ -72,7 +108,7 @@ class PlayerState(IntEnum):
 
 class PlayerFlags(IntFlag):
     none					= 0,
-    WallGrind				= 1 << 0,
+    Aerial				    = 1 << 0,
     Unknown					= 1 << 2,
     WallBonk				= 1 << 5,
     Unknown2				= 1 << 8,
@@ -81,6 +117,7 @@ class PlayerFlags(IntFlag):
     RaceWin					= 1 << 19,
     ItemBoxCooldown			= 1 << 21,
     InAPit					= 1 << 25,
+    FacingBackwards         = 1 << 28
 
 class PlayerStatus(IntFlag):
     NoStatus 				= 0,
@@ -316,8 +353,7 @@ class Player:
         self.driftDashFrames = GenericData(ptr_start_addr + 0xB54, s32)
         self.boostingAnimationID = GenericData(ptr_start_addr + 0xB7C, u32)
 
-        # List of laps and their times in centiseconds, up to 99 laps
-        self.lapTimeList = [GenericData(ptr_start_addr + x, u32) for x in range(0xBF4, 0xD7C, 0x4)]
+        self.controlLockTimer = GenericData(ptr_start_addr + 0xB90, s32)
 
         self.rings = GenericData(ptr_start_addr + 0xB98, u32)
 
@@ -331,8 +367,15 @@ class Player:
         # Uses type enum
         self.typeAttributes = GenericData(ptr_start_addr + 0xBD3, u8)
 
+        # List of laps and their times in centiseconds, up to 99 laps
+        self.lapTimeList = [GenericData(ptr_start_addr + x, u32) for x in range(0xBF4, 0xD7C, 0x4)]
+
         # Last recorded lap as an int, in centiseconds.
         self.lastSplitLapTime = GenericData(ptr_start_addr + 0xD80, u32)
+
+        self.objectLinkCount = GenericData(ptr_start_addr + 0xD84, u32)
+
+        self.objectLinkTimer = GenericData(ptr_start_addr + 0xD90, u32)
 
         self.closestTurbulenceIndex = GenericData(ptr_start_addr + 0xE90, u32)
 
@@ -363,8 +406,11 @@ class Player:
         self.qteState = GenericData(ptr_start_addr + 0x1043, u8)
         self.unk1044 = GenericData(ptr_start_addr + 0x1044, u8)
         self.stage_subState = GenericData(ptr_start_addr + 0x1048, u8)
+        self.disableTurbTimer = GenericData(ptr_start_addr + 0x1053, u8) # If >0, cannot enter turb.
+        self.disableTurbTimerCap = GenericData(ptr_start_addr + 0x1054, u8) # Timer increments to this, then deactivates.
         self.greenCave_subState = GenericData(ptr_start_addr + 0x105C, u8)
         self.y_toggle = GenericData(ptr_start_addr + 0x1068, u8)
+        self.boostChainParticleTimer = GenericData(ptr_start_addr + 0x1069, u8)
         self.grindRailDash = GenericData(ptr_start_addr + 0x106A, u8)
         self.flyHoopDash = GenericData(ptr_start_addr + 0x106B, u8)
         self.splashCanyonFlyRoute = GenericData(ptr_start_addr + 0x106C, Bool)
@@ -374,6 +420,8 @@ class Player:
 
         # TE SPECIFIC, all other builds check "archetype" with character checks instead
         self.characterArchetype = GenericData(ptr_start_addr + 0x107C, u8)
+
+        self.isBlastGaugeGear = GenericData(ptr_start_addr + 0x107D, u8)
 
         # Extra union
         self.fastest_superCruise = GenericData(ptr_start_addr + 0x107E, Bool)

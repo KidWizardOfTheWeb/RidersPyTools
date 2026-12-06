@@ -4,9 +4,8 @@ Contains all memory addresses from map/vanilla addresses fallback
 
 import dolphin_memory_engine as DME
 from .include.GenericData import GenericData
-# from .include.GearStats import GearStats
 from .include.Constants import *
-from .GameState import GAME_VERSION, RACESTATE_ID_TO_NAME, ALL_RACESTATES, RaceState
+from .GameState import RACESTATE_ID_TO_NAME, RaceState
 from .Player import Player
 
 INIT_STATE = True
