@@ -26,6 +26,7 @@ class GenericData(OffsetAttr):
                 return value_read
             except RuntimeError as e:
                 print("RuntimeError: DME is " + str(e) + ". Failed to return value.")
+                raise RuntimeError # Raise error to notify script
         return vars(super(GenericData, self))
 
     def __setattr__(self, name, value):

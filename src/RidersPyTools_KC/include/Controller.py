@@ -22,7 +22,7 @@ class Controller(OffsetAttr):
             return value_read
         except RuntimeError as e:
             print("RuntimeError: DME is " + str(e) + ". Failed to return value.")
-            return 0
+            raise RuntimeError # Raise error to notify script
         return name
 
     def __setattr__(self, name, value):

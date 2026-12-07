@@ -43,6 +43,7 @@ class GearStats(OffsetAttr):
             return
         except RuntimeError as e:
             print("RuntimeError: DME is " + str(e) + ". Failed to write new value.")
+            raise RuntimeError  # Raise error to notify script
         return
     def __init__(self, ptr_start_addr, datatype):
         # Offset attributes:
