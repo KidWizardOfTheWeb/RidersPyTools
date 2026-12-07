@@ -8,6 +8,11 @@ ARCH_SUPERSONIC = 6
 ARCH_BOOST = 7
 ARCH_TRICKSTER = 8
 ARCH_NONE = 9
+ARCH_DECELERATION = 10
+ARCH_VIPER = 11
+ARCH_UNUSED = 12
+ARCH_GIZOID = 13
+ARCH_COLLECTOR = 14
 
 ARCH_ID_TO_NAME = {
     ARCH_ALLROUNDER: "All-Rounder",
@@ -20,5 +25,10 @@ ARCH_ID_TO_NAME = {
     ARCH_BOOST: "Boost",
     ARCH_TRICKSTER: "Trickster",
     ARCH_NONE: "None",
+    ARCH_DECELERATION: "Deceleration",
+    ARCH_VIPER: "Viper",
+    ARCH_UNUSED: "Unused",
+    ARCH_GIZOID: "Gizoid",
+    ARCH_COLLECTOR: "Collector"
 }
 ALL_TE_ARCHS = list(ARCH_ID_TO_NAME.keys())
