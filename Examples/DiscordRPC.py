@@ -1,4 +1,4 @@
-from src.RidersPyTools_KC.Characters import CHR_ID_TO_NAME, CHR_ID_TO_DEFAULT_GEAR_NAME
+from src.RidersPyTools_KC.Characters import CHR_ID_TO_NAME, CHR_ID_TO_DEFAULT_GEAR_NAME, ALL_TE_CHR_ID_TO_NAME, ALL_TE_CHR_ID_TO_DEFAULT_GEAR_NAME
 from src.RidersPyTools_KC.GameState import RaceState, ExitMethod, MODE_ID_TO_NAME, GameModes
 from src.RidersPyTools_KC.Gears import GEAR_ID_TO_NAME, ALL_GEARS
 from src.RidersPyTools_KC.Stages import STAGE_ID_TO_NAME
@@ -56,7 +56,7 @@ def RPC_loop(client_id):
         # TODO: add TE-specific/other mod specific structs if vanilla characters don't check out.
         # Get game version with game_name variable from above, use that to select a dict
         try:
-            character = CHR_ID_TO_NAME[player1.character]
+            character = ALL_TE_CHR_ID_TO_NAME[player1.character]
         except KeyError:
             character = str(player1.character)
 
@@ -74,7 +74,7 @@ def RPC_loop(client_id):
             small_image = str(character).lower() + "_default"
 
             try:
-                gear = CHR_ID_TO_DEFAULT_GEAR_NAME[player1.character]
+                gear = ALL_TE_CHR_ID_TO_DEFAULT_GEAR_NAME[player1.character]
             except KeyError:
                 gear = GEAR_ID_TO_NAME[0]
             small_string = str(character + " and " + gear)
