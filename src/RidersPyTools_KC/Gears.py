@@ -42,9 +42,19 @@ GEAR_ADVANTAGE_S = 37
 GEAR_ADVANTAGE_F = 38
 GEAR_ADVANTAGE_P = 39
 GEAR_CANNONBALL = 40
+
+# TE originals go under here
 GEAR_GUN_GEAR = 41 # TE Original No. 1
 GEAR_BOARD_70 = 42 # TE Original No. 2
 GEAR_BITO = 43 # TE Original No. 3
+GEAR_GREED = 44
+GEAR_LIMITED_EDITION_HANG_ON = 45
+GEAR_THROTTLE = 46
+GEAR_SHINOBI_WAY = 47
+GEAR_AIRSHIP = 48
+GEAR_DEADLY_EMBRACE = 49
+GEAR_SPACEMAN = 50
+GEAR_RESERVE_TANK = 51
 
 GEAR_ID_TO_NAME = {
 	GEAR_INVALID: "", # This should show nothing
@@ -91,7 +101,15 @@ GEAR_ID_TO_NAME = {
 	GEAR_CANNONBALL: "Cannonball",
 	GEAR_GUN_GEAR: "Gun Gear",
 	GEAR_BOARD_70: "Board '70",
-	GEAR_BITO: "Bito"
+	GEAR_BITO: "Bito",
+    GEAR_GREED: "Greed",
+    GEAR_LIMITED_EDITION_HANG_ON: "Limited Edition Hang-On",
+    GEAR_THROTTLE: "Throttle",
+    GEAR_SHINOBI_WAY: "Shinobi Way",
+    GEAR_AIRSHIP: "Airship",
+    GEAR_DEADLY_EMBRACE: "Deadly Embrace",
+    GEAR_SPACEMAN: "Spaceman",
+    GEAR_RESERVE_TANK: "Reserve Tank"
 }
 ALL_GEARS = list(GEAR_ID_TO_NAME.keys())
 
