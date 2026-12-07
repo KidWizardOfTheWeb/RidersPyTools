@@ -16,7 +16,7 @@ def RPC_loop(client_id):
 
     player1 = Player(0, TE_PLAYER_PTR)
 
-    # These overrides are for TE 2.4.6.1
+    # These overrides are for TE 3.0.1
     # Add a command line param to enable/disable these maybe?
     object_overrides = {
         "CurrentGameMode": 0x80556740,
