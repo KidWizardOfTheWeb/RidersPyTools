@@ -109,43 +109,82 @@ class GenericData(OffsetAttr):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") + other
 
+    def __radd__(self, other):
+        return self.__add__(other)
+
     def __sub__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") - other
+
+    def __rsub__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other - getattr(self, "READ_FROM_DME")
 
     def __mul__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") * other
 
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
     def __truediv__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") / other
+
+    def __rtruediv__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return  other / getattr(self, "READ_FROM_DME")
 
     def __floordiv__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") // other
 
+    def __rfloordiv__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other // getattr(self, "READ_FROM_DME")
+
     def __mod__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") % other
 
+    def __rmod__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other % getattr(self, "READ_FROM_DME")
+
     def __pow__(self, power):
         return getattr(self, "READ_FROM_DME") ** power
+
+    def __rpow__(self, power):
+        return power ** getattr(self, "READ_FROM_DME")
 
     def __lshift__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") << other
 
+    def __rlshift__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other << getattr(self, "READ_FROM_DME")
+
     def __rshift__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") >> other
+
+    def __rrshift__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other >> getattr(self, "READ_FROM_DME")
 
     def __invert__(self):
         return ~getattr(self, "READ_FROM_DME")
@@ -155,15 +194,30 @@ class GenericData(OffsetAttr):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") & other
 
+    def __rand__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other & getattr(self, "READ_FROM_DME")
+
     def __or__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") | other
 
+    def __ror__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other | getattr(self, "READ_FROM_DME")
+
     def __xor__(self, other):
         if isinstance(other, GenericData):
             other = getattr(other, "READ_FROM_DME")
         return getattr(self, "READ_FROM_DME") ^ other
+
+    def __rxor__(self, other):
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other ^ getattr(self, "READ_FROM_DME")
 
     def __abs__(self):
         return abs(getattr(self, "READ_FROM_DME"))
