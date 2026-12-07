@@ -110,7 +110,9 @@ class GenericData(OffsetAttr):
         return getattr(self, "READ_FROM_DME") + other
 
     def __radd__(self, other):
-        return self.__add__(other)
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other + getattr(self, "READ_FROM_DME")
 
     def __sub__(self, other):
         if isinstance(other, GenericData):
@@ -128,7 +130,9 @@ class GenericData(OffsetAttr):
         return getattr(self, "READ_FROM_DME") * other
 
     def __rmul__(self, other):
-        return self.__mul__(other)
+        if isinstance(other, GenericData):
+            other = getattr(other, "READ_FROM_DME")
+        return other * getattr(self, "READ_FROM_DME")
 
     def __truediv__(self, other):
         if isinstance(other, GenericData):
