@@ -19,11 +19,11 @@ def RPC_loop(client_id):
     # These overrides are for TE 2.4.6.1
     # Add a command line param to enable/disable these maybe?
     object_overrides = {
-        "CurrentGameMode": 0x8053C2E0,
-        "geGame_ModeDetail": 0x8053C2E4,
-        "CurrentStage": 0x8053C2E8,
-        "ExitMethod": 0x8053C300,
-        "StageTimer": 0x8053C480
+        "CurrentGameMode": 0x80556740,
+        "geGame_ModeDetail": 0x80556744,
+        "CurrentStage": 0x80556748,
+        "ExitMethod": 0x80556760,
+        "StageTimer": 0x805568E0
     }
     ridersObject1 = RidersObject(object_overrides)
 
