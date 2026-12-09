@@ -5,7 +5,7 @@ from src.RidersPyTools_KC.Characters import CHR_ID_TO_NAME, CHR_ID_TO_DEFAULT_GE
 from src.RidersPyTools_KC.GameState import RaceState, ExitMethod, MODE_ID_TO_NAME, GameModes
 
 from src.RidersPyTools_KC.Gears import GEAR_ID_TO_NAME, ALL_GEARS, GEAR_HANG_ON, GEAR_SUPER_HANG_ON, \
-    GEAR_LIMITED_EDITION_HANG_ON, GEAR_BLUE_STAR_II, GEAR_CHAOS_EMERALD, GEAR_OPA_OPA, GEAR_CRAZY
+    GEAR_LIMITED_EDITION_HANG_ON, GEAR_BLUE_STAR_II, GEAR_CHAOS_EMERALD, GEAR_OPA_OPA, GEAR_CRAZY, GEAR_E_RIDER
 
 from src.RidersPyTools_KC.Stages import STAGE_ID_TO_NAME
 from src.RidersPyTools_KC.Archetypes import ARCH_ID_TO_NAME
@@ -51,6 +51,7 @@ URL_CHARACTER_NAME_EXCEPTION = {
 }
 
 URL_GEAR_NAME_EXCEPTION = {
+    GEAR_ID_TO_NAME[GEAR_E_RIDER]: "erider", # All the other gears keep dashes, somehow.
     GEAR_ID_TO_NAME[GEAR_BLUE_STAR_II]: "bluestar2",
     GEAR_ID_TO_NAME[GEAR_OPA_OPA]: "opa",
     GEAR_ID_TO_NAME[GEAR_CRAZY]: "crazytaxi",
@@ -115,6 +116,35 @@ def clean_asset_name(asset_name):
     asset_name = str.translate(asset_name, asset_trans_table).lower()
     return asset_name
 
+# Our globals to control if player will trigger RPC update
+curr_char = ""
+curr_gear = ""
+curr_stage = ""
+curr_mode = ""
+
+def can_update_RPC(player, riders_object):
+    # On main menus, always run this.
+    # In races, we ignore this to run our lap checks.
+    if riders_object.currentMode in {GameModes.FREE_RACE, GameModes.TIME_TRIAL}:
+        return True
+
+    # We do this to prevent multiple polls on different frames.
+    ig_char = str(player.character)
+    ig_gear = str(player.extremeGear)
+    ig_stage = str(riders_object.currentStage)
+    ig_mode = str(riders_object.currentMode)
+
+    char_changed = curr_char != ig_char
+    gear_changed = curr_gear != ig_gear
+    stage_changed = curr_stage != ig_stage
+    mode_changed = curr_mode != ig_mode
+
+    # On any of these changing, return true to proc it.
+    if char_changed or gear_changed or stage_changed or mode_changed:
+        return True
+
+    return False
+
 def RPC_loop(client_id):
     DME.hook()
 
@@ -144,6 +174,18 @@ def RPC_loop(client_id):
         4. Current time.
         5. If 1P, activity_type == "Playing". If 2P+, activity_type == "Competing"
         """
+
+        """
+        CHECKING CONDITIONS TO UPDATE PRESENCE:
+        We only want this to update on certain conditions to prevent spam updates and/or slowdown.
+        1. When a character/gear is updated.
+        2. When a stage is updated.
+        3. When a race is entered.
+        """
+
+        if not can_update_RPC(player1, ridersObject1):
+            # If RPC should NOT be updated, continue instead.
+            continue
 
         game_id = ridersObject1.gameID
         game_name = GAME_ID_TO_NAME[GameIDs(bytes(game_id))]
