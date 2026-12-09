@@ -1,6 +1,12 @@
-from src.RidersPyTools_KC.Characters import CHR_ID_TO_NAME, CHR_ID_TO_DEFAULT_GEAR_NAME, ALL_TE_CHR_ID_TO_NAME, ALL_TE_CHR_ID_TO_DEFAULT_GEAR_NAME
+from src.RidersPyTools_KC.Characters import CHR_ID_TO_NAME, CHR_ID_TO_DEFAULT_GEAR_NAME, ALL_TE_CHR_ID_TO_NAME, \
+    ALL_TE_CHR_ID_TO_DEFAULT_GEAR_NAME, CHR_EGGMAN, CHR_E10R, CHR_E10G, CHR_SUPER_SONIC, CHR_METAL_SONIC, CHR_SONIC, \
+    CHR_TAILS, CHR_KNUCKLES, CHR_SHADOW, CHR_JET
+
 from src.RidersPyTools_KC.GameState import RaceState, ExitMethod, MODE_ID_TO_NAME, GameModes
-from src.RidersPyTools_KC.Gears import GEAR_ID_TO_NAME, ALL_GEARS
+
+from src.RidersPyTools_KC.Gears import GEAR_ID_TO_NAME, ALL_GEARS, GEAR_HANG_ON, GEAR_SUPER_HANG_ON, \
+    GEAR_LIMITED_EDITION_HANG_ON, GEAR_BLUE_STAR_II, GEAR_CHAOS_EMERALD, GEAR_OPA_OPA, GEAR_CRAZY
+
 from src.RidersPyTools_KC.Stages import STAGE_ID_TO_NAME
 from src.RidersPyTools_KC.Archetypes import ARCH_ID_TO_NAME
 from src.RidersPyTools_KC.Player import Player, DME
@@ -11,10 +17,109 @@ from src.RidersPyTools_KC.include.Constants import *
 from pypresence import Presence, PyPresenceException
 import time
 
+# Polling interval in seconds for RPC to update.
+RPC_UPDATE_INTV = 1
+
+# For gears that are selected, you can click the small image to go to that info page.
+INFO_URL_BASE = "https://sonicriders.info"
+
+url_gear_trans_table = str.maketrans(
+    {
+        # Dashes are allowed for some gears. Others need direct exceptions.
+        " ": None, # High Booster -> highbooster
+        "'": None # Board '70 -> board70
+    }
+)
+
+url_char_trans_table = str.maketrans(
+    {
+        # Dashes are allowed for some gears. Others need direct exceptions.
+        " ": None, # High Booster -> highbooster
+        "-": None,
+        "'": None # Board '70 -> board70
+    }
+)
+
+# Do this better than this, this is weird. Readable but weird.
+# Some URLs are different from what name cleaning would allow.
+URL_CHARACTER_NAME_EXCEPTION = {
+    ALL_TE_CHR_ID_TO_NAME[CHR_EGGMAN]: "eggman",
+    ALL_TE_CHR_ID_TO_NAME[CHR_E10R]: "e10r",
+    ALL_TE_CHR_ID_TO_NAME[CHR_E10G]: "e10g",
+    ALL_TE_CHR_ID_TO_NAME[CHR_SUPER_SONIC]: "exsupersonic",
+    ALL_TE_CHR_ID_TO_NAME[CHR_METAL_SONIC]: "metalsonic"
+}
+
+URL_GEAR_NAME_EXCEPTION = {
+    GEAR_ID_TO_NAME[GEAR_BLUE_STAR_II]: "bluestar2",
+    GEAR_ID_TO_NAME[GEAR_OPA_OPA]: "opa",
+    GEAR_ID_TO_NAME[GEAR_CRAZY]: "crazytaxi",
+    GEAR_ID_TO_NAME[GEAR_HANG_ON]: "hangon",
+    GEAR_ID_TO_NAME[GEAR_SUPER_HANG_ON]: "superhangon",
+    GEAR_ID_TO_NAME[GEAR_LIMITED_EDITION_HANG_ON]: "leho",
+}
+
+URL_CHAOS_EMERALDS_NAMES = {
+    ALL_TE_CHR_ID_TO_NAME[CHR_SONIC]: "supersonic", # Add SS variants later with ex-load support.
+    ALL_TE_CHR_ID_TO_NAME[CHR_TAILS]: "supertails",
+    ALL_TE_CHR_ID_TO_NAME[CHR_KNUCKLES]: "superknuckles",
+    ALL_TE_CHR_ID_TO_NAME[CHR_SHADOW]: "supershadow",
+    ALL_TE_CHR_ID_TO_NAME[CHR_METAL_SONIC]: "superneometalsonic",
+    ALL_TE_CHR_ID_TO_NAME[CHR_JET]: "windmasterjet"
+}
+
+# For discord RPC asset cleaning
+asset_trans_table = str.maketrans(
+    {
+    " ": "_", # Metal Sonic -> metal_sonic
+    ".": None, # Dr. Eggman -> dr_eggman
+    "-": None # e-10g -> e10g
+    }
+)
+
+def url_gear_name_exception_replacement(name_to_replace, character_name):
+    # Redirect all default gears to one page.
+    if name_to_replace in ALL_TE_CHR_ID_TO_DEFAULT_GEAR_NAME.values():
+        name_to_replace = "defaultgear"
+
+    if name_to_replace in GEAR_ID_TO_NAME[GEAR_CHAOS_EMERALD]:
+        name_to_replace = URL_CHAOS_EMERALDS_NAMES.get(character_name)
+
+    if URL_GEAR_NAME_EXCEPTION.get(name_to_replace):
+        name_to_replace = URL_GEAR_NAME_EXCEPTION[name_to_replace]
+    return name_to_replace
+
+def url_char_name_exception_replacement(name_to_replace):
+    if URL_CHARACTER_NAME_EXCEPTION.get(name_to_replace):
+        # Valid candidate for replacement
+        name_to_replace = URL_CHARACTER_NAME_EXCEPTION[name_to_replace]
+
+    return name_to_replace
+
+def clean_name_for_url(character_name, gear_name):
+    # Clean candidate name, attach to URL base.
+    # If gear name is none, try character name
+    if gear_name == "":
+        # Use character instead
+        character_name = url_char_name_exception_replacement(character_name)
+        candidate_name = "/characters/" + str.translate(character_name, url_char_trans_table).lower()
+    else:
+        # If default gear, lead to that page.
+        gear_name = url_gear_name_exception_replacement(gear_name, character_name)
+        candidate_name = "/gears/" + str.translate(gear_name, url_gear_trans_table).lower()
+    new_url = INFO_URL_BASE + candidate_name
+    return new_url
+
+def clean_asset_name(asset_name):
+    # Account for spaces, periods, etc
+    asset_name = str.translate(asset_name, asset_trans_table).lower()
+    return asset_name
+
 def RPC_loop(client_id):
     DME.hook()
 
-    player1 = Player(0, TE_PLAYER_PTR)
+    # Get P1's information
+    player1 = Player(0)
 
     # These overrides are for TE 3.0.1
     # Add a command line param to enable/disable these maybe?
@@ -57,8 +162,10 @@ def RPC_loop(client_id):
         # Get game version with game_name variable from above, use that to select a dict
         try:
             character = ALL_TE_CHR_ID_TO_NAME[player1.character]
+            cleaned_char_asset_name = clean_asset_name(character)
         except KeyError:
             character = str(player1.character)
+            cleaned_char_asset_name = clean_asset_name(character)
 
         try:
             gear = GEAR_ID_TO_NAME[player1.extremeGear]
@@ -68,10 +175,11 @@ def RPC_loop(client_id):
         if gear == GEAR_ID_TO_NAME[255]:
             # invalid gear
             small_string = str(character + ", selecting a gear.")
-            small_image = str(character).lower() + "_default"
+            small_image = cleaned_char_asset_name + "_default"
         elif gear == GEAR_ID_TO_NAME[0]:
             # If default gear, set string to char_default.
-            small_image = str(character).lower() + "_default"
+            # Characters with two words get underscores
+            small_image = cleaned_char_asset_name + "_default"
 
             try:
                 gear = ALL_TE_CHR_ID_TO_DEFAULT_GEAR_NAME[player1.character]
@@ -94,6 +202,9 @@ def RPC_loop(client_id):
                                    GameModes.MAIN_MENU_MODE}:
             lap_string = " - Race Start" if current_lap == 0 else " - Lap {}".format(current_lap)
 
+
+        # Get in-game time for lap start.
+
         RPC.update(
             details=current_mode + lap_string,
             state=state_string,
@@ -101,9 +212,11 @@ def RPC_loop(client_id):
             large_text=state_string,
             small_image=small_image,
             small_text=small_string,
-            name=game_name
+            small_url=clean_name_for_url(character, gear),
+            name=game_name,
+            # start=int(time.time())
         )
-        time.sleep(1)  # Can only update rich presence every X seconds
+        time.sleep(RPC_UPDATE_INTV)  # Can only update rich presence every X seconds
 
 if __name__ == "__main__":
     RPC_loop(1507118425951174706)
