@@ -101,8 +101,9 @@ class GenericData(OffsetAttr):
     def __format__(self, format_spec):
         return format(getattr(self, "READ_FROM_DME"), format_spec)
 
-    def __hash__(self):
-        return hash(getattr(self, "READ_FROM_DME"))
+    # Is this really needed?? This does a double process with eq dunder method, that's a double poll issue.
+    # def __hash__(self):
+    #     return hash(getattr(self, "READ_FROM_DME"))
 
     def __add__(self, other):
         if isinstance(other, GenericData):
