@@ -128,6 +128,8 @@ def can_update_RPC(player, riders_object):
     if riders_object.currentMode in {GameModes.FREE_RACE, GameModes.TIME_TRIAL}:
         return True
 
+    global curr_char, curr_gear, curr_stage, curr_mode
+
     # We do this to prevent multiple polls on different frames.
     ig_char = str(player.character)
     ig_gear = str(player.extremeGear)
@@ -139,8 +141,12 @@ def can_update_RPC(player, riders_object):
     stage_changed = curr_stage != ig_stage
     mode_changed = curr_mode != ig_mode
 
-    # On any of these changing, return true to proc it.
+    # On any of these changing, return true to proc it and update.
     if char_changed or gear_changed or stage_changed or mode_changed:
+        curr_char = ig_char
+        curr_gear = ig_gear
+        curr_stage = ig_stage
+        curr_mode = ig_mode
         return True
 
     return False
@@ -261,4 +267,7 @@ def RPC_loop(client_id):
         time.sleep(RPC_UPDATE_INTV)  # Can only update rich presence every X seconds
 
 if __name__ == "__main__":
-    RPC_loop(1507118425951174706)
+    try:
+        RPC_loop(1507118425951174706)
+    except RuntimeError as e:
+        print(e)
