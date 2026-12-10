@@ -13,16 +13,16 @@ class GenericData(OffsetAttr):
             try:
                 value_read = None
                 if type_to_read == u8 or type_to_read == s8 or type_to_read == Bool:
-                    value_read = DME.read_byte(offset_to_read)
+                    return DME.read_byte(offset_to_read)
                 if type_to_read == u16 or type_to_read == s16:
-                    value_read = int.from_bytes(DME.read_bytes(offset_to_read, 2), "big")
+                    return int.from_bytes(DME.read_bytes(offset_to_read, 2), "big")
                 if type_to_read == u32 or type_to_read == s32 or type_to_read == vu32:
-                    value_read = DME.read_word(offset_to_read)
+                    return DME.read_word(offset_to_read)
                 if type_to_read == f32:
-                    value_read = DME.read_float(offset_to_read)
+                    return DME.read_float(offset_to_read)
                 if value_read is None:
                     # No types were valid, read bytes instead
-                    value_read = DME.read_bytes(offset_to_read, type_to_read)
+                    return DME.read_bytes(offset_to_read, type_to_read)
                 return value_read
             except RuntimeError as e:
                 print("RuntimeError: DME is " + str(e) + ". Failed to return value.")
@@ -37,18 +37,16 @@ class GenericData(OffsetAttr):
         # Check our types, read from game, return value if found
         try:
             if type_to_write == u8 or type_to_write == s8 or type_to_write == Bool:
-                DME.write_byte(offset_to_write, value)
+                return DME.write_byte(offset_to_write, value)
             if type_to_write == u16 or type_to_write == s16:
-                DME.write_bytes(offset_to_write, value)
+                return DME.write_bytes(offset_to_write, value)
             if type_to_write == u32 or type_to_write == s32 or type_to_write == vu32:
-                DME.write_word(offset_to_write, value)
+                return DME.write_word(offset_to_write, value)
             if type_to_write == f32:
-                DME.write_float(offset_to_write, value)
-            return
+                return DME.write_float(offset_to_write, value)
         except RuntimeError as e:
             print("RuntimeError: DME is " + str(e) + ". Failed to write new value.")
             raise RuntimeError
-        return
 
     # Define generics as int comparisons, since most of this is int based.
     def __lt__(self, other):

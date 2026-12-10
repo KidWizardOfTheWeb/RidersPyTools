@@ -11,7 +11,7 @@ from .include.GearStats import GearStats
 from .include.Constants import *
 from .GameState import GAME_VERSION
 
-INIT_STATE = True
+_INIT_STATE = True
 
 # Rename to TypeSkill for clarity? Unsure.
 class Type(IntFlag):
@@ -128,9 +128,9 @@ class PlayerStatus(IntFlag):
 
 class Player:
     def __getattr__(self, name):
-        global INIT_STATE
+        global _INIT_STATE
 
-        if INIT_STATE:
+        if _INIT_STATE:
             return None
 
         # This gets our types and offsets (users cannot get these, they are protected from frontend).
@@ -158,13 +158,13 @@ class Player:
                 raise RuntimeError  # Raise error to notify script
         return vars(self.__getattribute__(name))
     def __setattr__(self, name, value):
-        global INIT_STATE
+        global _INIT_STATE
 
         # On startup, this allows everything to be assigned to the player object.
         # We NEED this for init ONLY.
         # Once every struct variable is done, SET INIT_STATE = False.
         # Once that is done, this will retrieve data from DME instead of setting the attribute's value.
-        if INIT_STATE:
+        if _INIT_STATE:
             super().__setattr__(name, value)
             return
         # Use this function for GenericData value assignment that isn't setting equal to a new object instance (that's handled in their own classes)
@@ -177,19 +177,18 @@ class Player:
         # Check our types, read from game, return value if found
         try:
             if type_to_write == u8 or type_to_write == s8 or type_to_write == Bool:
-                DME.write_byte(offset_to_write, value)
+                return DME.write_byte(offset_to_write, value)
             if type_to_write == u16 or type_to_write == s16:
-                DME.write_byte(offset_to_write, value)
+                return DME.write_byte(offset_to_write, value)
             if type_to_write == u32 or type_to_write == s32 or type_to_write == vu32:
-                DME.write_word(offset_to_write, value)
+                return DME.write_word(offset_to_write, value)
             if type_to_write == f32:
-                DME.write_float(offset_to_write, value)
+                return DME.write_float(offset_to_write, value)
         except RuntimeError as e:
             print("RuntimeError: DME is " + str(e) + ". Failed to write new value.")
-        return
     def __init__(self, playerNum, playerPtr=None):
-        global INIT_STATE
-        INIT_STATE = True
+        global _INIT_STATE
+        _INIT_STATE = True
         # TODO: If TE, use the map file instead of this for ptr
         # If a player pointer is passed in, use that instead and skip the match.
         # This is especially helpful for when TE builds change pointers and the ptr hasn't been updated in the constants yet.
@@ -434,4 +433,4 @@ class Player:
 
 
         # DO NOT TOUCH, REQUIRED FOR INIT/RUNTIME TO WORK
-        INIT_STATE = False
+        _INIT_STATE = False
