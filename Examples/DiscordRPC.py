@@ -18,7 +18,7 @@ from pypresence import Presence, PyPresenceException
 import time
 
 # Polling interval in seconds for RPC to update.
-RPC_UPDATE_INTV = 1
+RPC_UPDATE_INTV = 0.05
 
 # For gears that are selected, you can click the small image to go to that info page.
 INFO_URL_BASE = "https://sonicriders.info"
@@ -151,6 +151,22 @@ def can_update_RPC(player, riders_object):
 
     return False
 
+# Sends the RPC update out. We make this a func so we can call it in other places and loop rather than one ending only.
+def send_RPC_update(RPC, player, RPC_params: dict):
+    # Send the update to discord.
+    RPC.update(
+        details=RPC_params["details"],
+        state=RPC_params["state"],
+        large_image=RPC_params["large_image"],
+        large_text=RPC_params["large_text"],
+        small_image=RPC_params["small_image"],
+        small_text=RPC_params["small_text"],
+        small_url=RPC_params["small_url"],
+        name=RPC_params["name"],
+        # start=int(time.time())
+    )
+
+
 def RPC_loop(client_id):
     DME.hook()
 
@@ -160,11 +176,13 @@ def RPC_loop(client_id):
     # These overrides are for TE 3.0.1
     # Add a command line param to enable/disable these maybe?
     object_overrides = {
+        "ruleSettings": 0x804011d8,
+        "countdownTimer": TE_PLAYER_PTR + 0x9704,  # For start of race
         "CurrentGameMode": 0x80556740,
         "geGame_ModeDetail": 0x80556744,
         "CurrentStage": 0x80556748,
         "ExitMethod": 0x80556760,
-        "StageTimer": 0x805568E0
+        "StageTimer": TE_PLAYER_PTR + 0x9700
     }
     ridersObject1 = RidersObject(object_overrides)
 
@@ -253,17 +271,21 @@ def RPC_loop(client_id):
 
         # Get in-game time for lap start.
 
-        RPC.update(
-            details=current_mode + lap_string,
-            state=state_string,
-            large_image=state_string.replace(" ", "_").lower(),
-            large_text=state_string,
-            small_image=small_image,
-            small_text=small_string,
-            small_url=clean_name_for_url(character, gear),
-            name=game_name,
-            # start=int(time.time())
-        )
+        # Pack all attributes into a dict
+        RPC_params = {
+            "details": current_mode + lap_string,
+            "state": state_string,
+            "large_image": state_string.replace(" ", "_").lower(),
+            "large_text": state_string,
+            "small_image": small_image,
+            "small_text": small_string,
+            "small_url": clean_name_for_url(character, gear),
+            "name": game_name
+        }
+
+        # Call the RPC update
+        send_RPC_update(RPC, player1, RPC_params)
+
         time.sleep(RPC_UPDATE_INTV)  # Can only update rich presence every X seconds
 
 if __name__ == "__main__":

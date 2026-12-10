@@ -39,7 +39,7 @@ class GenericData(OffsetAttr):
             if type_to_write == u8 or type_to_write == s8 or type_to_write == Bool:
                 DME.write_byte(offset_to_write, value)
             if type_to_write == u16 or type_to_write == s16:
-                DME.write_byte(offset_to_write, value)
+                DME.write_bytes(offset_to_write, value)
             if type_to_write == u32 or type_to_write == s32 or type_to_write == vu32:
                 DME.write_word(offset_to_write, value)
             if type_to_write == f32:
@@ -47,6 +47,7 @@ class GenericData(OffsetAttr):
             return
         except RuntimeError as e:
             print("RuntimeError: DME is " + str(e) + ". Failed to write new value.")
+            raise RuntimeError
         return
 
     # Define generics as int comparisons, since most of this is int based.
@@ -101,9 +102,8 @@ class GenericData(OffsetAttr):
     def __format__(self, format_spec):
         return format(getattr(self, "READ_FROM_DME"), format_spec)
 
-    # Is this really needed?? This does a double process with eq dunder method, that's a double poll issue.
-    # def __hash__(self):
-    #     return hash(getattr(self, "READ_FROM_DME"))
+    def __hash__(self):
+        return hash(getattr(self, "READ_FROM_DME"))
 
     def __add__(self, other):
         if isinstance(other, GenericData):

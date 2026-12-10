@@ -10,14 +10,16 @@ from .Player import Player
 
 INIT_STATE = True
 
-# Note: these are vanilla addresses as default
+# Note: these are vanilla addresses as default. Other builds MUST plug in their own values.
 default_general_addresses = {
     "gameID": 0x80000000,
+    "ruleSettings": 0x805d5078, # Is a bitfield.
     "CurrentGameMode": 0x806129A0,
     "geGame_ModeDetail": 0x806129A4,
     "CurrentStage": 0x806129A8,
     "ExitMethod": 0x806129C0,
-    "StageTimer": 0x80612B40,
+    "StageTimer": 0x80612B40, # Hint: usually +0x9700 from player ptr (millisec, sec, minutes)
+    "countdownTimer": 0x80612B44, # For start of race, around +0x9704 from player ptr, u16 (sec, millisec)
     "playerPtrStartAddr": VANILLA_PLAYER_PTR
 }
 
@@ -96,6 +98,8 @@ class RidersObject:
         # This is 6 bytes long, due to it being a string of a specific length.
         self.gameID = GenericData(addresses_to_use["gameID"], 0x6)
 
+        # Note: needs a custom class. Bitflags added in the meantime.
+        self.ruleSettings = GenericData(addresses_to_use["ruleSettings"], vu32)
         self.currentMode = GenericData(addresses_to_use["CurrentGameMode"], vu32)
         self.gameModeDetail = GenericData(addresses_to_use["geGame_ModeDetail"], vu32)
         self.currentStage = GenericData(addresses_to_use["CurrentStage"], vu32)
@@ -103,6 +107,8 @@ class RidersObject:
         self.stageTimer = [GenericData(addresses_to_use["StageTimer"], u8),
                            GenericData(addresses_to_use["StageTimer"] + 0x1, u8),
                            GenericData(addresses_to_use["StageTimer"] + 0x2, u8)]
+        self.countdownTimer = [GenericData(addresses_to_use["countdownTimer"], u8),
+                               GenericData(addresses_to_use["countdownTimer"] + 0x1, u8)]
 
         # List of all players 1-8
         self.players = [Player(0 + idx) for idx in range(0,8)]

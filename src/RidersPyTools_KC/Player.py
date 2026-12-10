@@ -391,6 +391,7 @@ class Player:
         self.raceFinishTime = [GenericData(ptr_start_addr + 0xFF4, u8), GenericData(ptr_start_addr + 0xFF5, u8), GenericData(ptr_start_addr + 0xFF6, u8)]
         # Note: on lap being completed, this resets to zero in-game.
         self.lapElapsedTime = [GenericData(ptr_start_addr + 0xFF8, u8), GenericData(ptr_start_addr + 0xFF9, u8), GenericData(ptr_start_addr + 0xFFA, u8)]
+        self.centiseconds = GenericData(ptr_start_addr + 0xffc, f32) # 0-100, loops to 0 past 99.
 
         self.reciproExtendTimer = GenericData(ptr_start_addr + 0x101A, u16)
         self.death_spawnPoint = GenericData(ptr_start_addr + 0x101E, u16)
