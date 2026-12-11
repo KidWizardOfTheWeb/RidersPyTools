@@ -2,6 +2,58 @@ import dolphin_memory_engine as DME
 from .OffsetAttr import OffsetAttr
 from .Constants import *
 
+# Our metaclass for data read/writes. Use this in all classes that need to read/write from Dolphin mem.
+class MetaDME:
+    def __getattr__(self, name):
+        # We get this init state from the class rather than global scope.
+        if self._INIT_STATE:
+            return None
+        # This gets our types and offsets (users cannot get these, they are protected from frontend).
+        type_to_read = vars(self.__getattribute__(name))["_datatype"]
+        offset_to_read = vars(self.__getattribute__(name))["_offset"]
+
+        # Check our types, read from game, return value if found
+        try:
+            value_read = 0
+            if type_to_read == u8 or type_to_read == s8 or type_to_read == Bool:
+                return DME.read_byte(offset_to_read)
+            if type_to_read == u16 or type_to_read == s16:
+                return int.from_bytes(DME.read_bytes(offset_to_read, 2), "big")
+            if type_to_read == u32 or type_to_read == s32 or type_to_read == vu32:
+                return DME.read_word(offset_to_read)
+            if type_to_read == f32:
+                return DME.read_float(offset_to_read)
+            return value_read
+        except RuntimeError as e:
+            print("RuntimeError: DME is " + str(e) + ". Failed to return value.")
+            return 0
+    def __setattr__(self, name, value):
+        # On startup, this allows everything to be assigned to the player object.
+        # We NEED this for init ONLY.
+        # Once every struct variable is done, SET INIT_STATE = False.
+        # Once that is done, this will retrieve data from DME instead of setting the attribute's value.
+        # We get this init state from the class rather than global scope.
+        if self._INIT_STATE:
+            super().__setattr__(name, value)
+            return
+        # This gets our types and offsets (users cannot get these, they are protected from frontend).
+        type_to_write = vars(self.__getattribute__(name))["_datatype"]
+        offset_to_write = vars(self.__getattribute__(name))["_offset"]
+
+        # Check our types, read from game, return value if found
+        try:
+            if type_to_write == u8 or type_to_write == s8 or type_to_write == Bool:
+                return DME.write_byte(offset_to_write, value)
+            if type_to_write == u16 or type_to_write == s16:
+                return DME.write_bytes(offset_to_write, value)
+            if type_to_write == u32 or type_to_write == s32 or type_to_write == vu32:
+                return DME.write_word(offset_to_write, value)
+            if type_to_write == f32:
+                return DME.write_float(offset_to_write, value)
+        except RuntimeError as e:
+            print("RuntimeError: DME is " + str(e) + ". Failed to write new value.")
+            raise RuntimeError  # Raise error to notify script
+
 class GenericData(OffsetAttr):
     def __getattribute__(self, name):
         # This gets our types and offsets (users cannot get these, they are protected from frontend).
