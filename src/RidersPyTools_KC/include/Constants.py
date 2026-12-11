@@ -1,4 +1,5 @@
-from enum import Enum
+from enum import Enum, IntFlag
+
 # ID
 
 SPEED_DIVISOR = 216.0
@@ -72,6 +73,33 @@ type Task = 4
 # Ptr is... well a pointer, so length 4.
 type ptr = 4
 
+class Buttons(IntFlag):
+    Nothing 			= 0,
+    A 					= 1<<0,
+    B 					= 1<<1,
+    X 					= 1<<2,
+    Y 					= 1<<3,
+    DPadUp 				= 1<<4,
+    DPadDown 			= 1<<5,
+    DPadLeft 			= 1<<6,
+    DPadRight 			= 1<<7,
+    Start 				= 1<<8,
+    L 					= 1<<9,
+    R 					= 1<<10,
+    Z 					= 1<<11,
+    LStickUp 			= 1<<12,
+    LStickDown 			= 1<<13,
+    LStickLeft 			= 1<<14,
+    LStickRight 		= 1<<15
+
+# Rename to TypeSkill for clarity? Unsure.
+class Type(IntFlag):
+    noType = 0,
+    Speed = 1 << 0,
+    Fly = 1 << 1,
+    Power = 1 << 2,
+    All = 1 << 0 | 1 << 1 | 1 << 2
+
 # Flag template handler
 # TODO: Add more cases
 # Note: group these? Readability would be so bad...
@@ -79,9 +107,11 @@ def Flag(f_type):
     match f_type:
         case "Buttons":
             # Controller button data
+            # Should return IntFlag Buttons in the future.
             return u32
         case "Type":
             # Shortcut type
+            # Should return IntFlag Type in the future.
             return u8
         case "SpecialFlags":
             # Bitfield of gearSpecialFlags

@@ -13,14 +13,6 @@ from .GameState import GAME_VERSION
 
 _INIT_STATE = True
 
-# Rename to TypeSkill for clarity? Unsure.
-class Type(IntFlag):
-    noType = 0,
-    Speed = 1 << 0,
-    Fly = 1 << 1,
-    Power = 1 << 2,
-    All = 1 << 0 | 1 << 1 | 1 << 2
-
 class TrickRanks(IntEnum):
     CRank = 0,
     BRank = 1,
