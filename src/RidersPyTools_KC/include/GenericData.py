@@ -26,7 +26,8 @@ class MetaDME:
             return value_read
         except RuntimeError as e:
             print("RuntimeError: DME is " + str(e) + ". Failed to return value.")
-            return 0
+            raise RuntimeError
+
     def __setattr__(self, name, value):
         # On startup, this allows everything to be assigned to the player object.
         # We NEED this for init ONLY.
