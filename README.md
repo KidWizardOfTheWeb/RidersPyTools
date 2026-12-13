@@ -36,7 +36,7 @@ Read data:
 Compare data:
 
 ```python
-player1 = Player(0, 0x80609440)
+player1 = Player(0)
 if player1.rings > 0:
     print("You have at least one ring!")
 ```
@@ -44,15 +44,15 @@ if player1.rings > 0:
 Write data:
 
 ```python
-player1 = Player(0, 0x80609440)
+player1 = Player(0)
 player1.currentAir = 100000
-player1.gearStats[int(player1.level)].boostSpeed = pSpeed(300.0)
+player1.gearStats[player1.level].boostSpeed = pSpeed(300.0)
 ```
 
 Math operations:
 ```python
-player1 = Player(0, 0x80609440)
-hundredRingDiff = 100 - int(player1.rings)
+player1 = Player(0)
+hundredRingDiff = 100 - player1.rings
 print(hundredRingDiff)
 ```
 
