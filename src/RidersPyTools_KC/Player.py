@@ -206,6 +206,8 @@ class Player(MetaDME):
 
         # Uses Vector3F (X float, y float, z float)
         # Replace with class instance later rather than array.
+        self.unkAtkVec = [GenericData(ptr_start_addr + 0x34C, f32), GenericData(ptr_start_addr + 0x350, f32), GenericData(ptr_start_addr + 0x354, f32)]
+
         self.forward = [GenericData(ptr_start_addr + 0x358, f32), GenericData(ptr_start_addr + 0x35C, f32), GenericData(ptr_start_addr + 0x360, f32)]
 
         self.currPathFindingPoint = GenericData(ptr_start_addr + 0x5E6, u16)

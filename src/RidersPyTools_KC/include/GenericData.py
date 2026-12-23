@@ -46,7 +46,7 @@ class MetaDME:
             if type_to_write == u8 or type_to_write == s8 or type_to_write == Bool:
                 return DME.write_byte(offset_to_write, value)
             if type_to_write == u16 or type_to_write == s16:
-                return DME.write_bytes(offset_to_write, value)
+                return DME.write_bytes(offset_to_write, int(value).to_bytes(2, byteorder='big'))
             if type_to_write == u32 or type_to_write == s32 or type_to_write == vu32:
                 return DME.write_word(offset_to_write, value)
             if type_to_write == f32:
